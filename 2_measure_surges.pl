@@ -97,7 +97,11 @@ while (my $line = <>) {
 			$target->{"$cols[$uid_col]"}->{"$colnames[$i]"} = "$cols[$i]";
 
 			if ("$colnames[$i]" eq "surge_start_date") {
-				$target->{"$cols[$uid_col]"}->{"epoch_t"} = Time::Piece->strptime("$cols[$i]", '%m/%d/%Y %H:%M')->epoch;
+				$target->{"$cols[$uid_col]"}->{"epoch_start"} = Time::Piece->strptime("$cols[$i]", '%m/%d/%Y %H:%M')->epoch;
+			}
+
+			if ("$colnames[$i]" eq "surge_end_date") {
+				$target->{"$cols[$uid_col]"}->{"epoch_end"} = Time::Piece->strptime("$cols[$i]", '%m/%d/%Y %H:%M')->epoch;
 			}
 		}
 	}
@@ -108,14 +112,12 @@ while (my $line = <>) {
 
 # Calculate the distance from every computed surge to each observed surge.
 # This adds 15 columns to the table, but is the most flexible for downstream analyses.
-# If the surge starts before the observed, the diff is negative.
-# If the surge starts after the observed, the diff is positive.
 foreach my $surge_uid (keys %surge) {
-	my $s_et = $surge{"$surge_uid"}->{"epoch_t"};
-	my %diffs = ();
+	my ($xs, $ys) = ($surge{"$surge_uid"}->{"epoch_start"}, $surge{"$surge_uid"}->{"epoch_end"});
 	foreach my $base_uid (keys %base) {
-		my $b_et = $base{"$base_uid"}->{"epoch_t"};
-		$surge{"$surge_uid"}->{"$base_uid"} = ($s_et - $b_et);
+		my ($xb, $yb) = ($base{"$base_uid"}->{"epoch_start"}, $base{"$base_uid"}->{"epoch_end"});
+		my ($xd, $yd) = ($xs-$xb, $ys-$yb);
+		$surge{"$surge_uid"}->{"$base_uid"} = sqrt(($xd*$xd) + ($yd*$yd));
 	}
 }
 #print Dumper(\%surge);
