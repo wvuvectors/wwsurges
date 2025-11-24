@@ -1,0 +1,23 @@
+wwsurges repository
+
+Last updated: 2025-11-19
+
+
+1.
+The SC2 data includes 127 data points, which represents 11% of the full set. We need to demonstrate 
+linearity between the two targets, or the SC2 data will have to be removed.
+
+
+2.
+The original approach used a subjective observational method applied to the full data set 
+to determine the start and end of surges in the signal.
+
+calX branches define this more objectively:
+A surge start is defined as an increasing linear trendline over X consecutive samples in 
+the full data set. The start date is taken as the calendar day of the first sample in that 
+increasing set.
+
+A surge end is defined as an decreasing linear trendline over X consecutive samples in 
+the full data set, as long as a surge start immediately preceedes it. The end date is taken 
+as the calendar day of the first sample in that decreasing set.
+
